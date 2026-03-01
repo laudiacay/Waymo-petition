@@ -329,6 +329,24 @@
 
     footer a { color: var(--blue); }
 
+    .send-actions { text-align: center; }
+
+    .send-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .copy-confirmation {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--green);
+      min-height: 1.4em;
+      text-align: center;
+    }
+
     @media (max-width: 500px) {
       .hero h1 { font-size: 1.7rem; }
       .hero p { font-size: 1rem; }
@@ -435,9 +453,13 @@
       Review the email below, then click send to open it in your email client with everything pre-filled.
     </p>
     <div class="email-preview" id="emailPreview"></div>
-    <button class="btn btn-send btn-large" id="sendBtn" onclick="sendEmail()">
-      Open Email & Send to Your Council Member
-    </button>
+    <div class="send-actions">
+      <button class="btn btn-send btn-large" id="copyBtn" onclick="copyAndSend()">
+        Copy Email & Open Mail Client
+      </button>
+      <div class="copy-confirmation" id="copyConfirmation"></div>
+      <p class="send-hint">Copies the full email to your clipboard, then opens your mail client. Just paste!</p>
+    </div>
   </div>
 
 </div>
@@ -756,11 +778,7 @@ function updatePreview() {
   document.getElementById("emailPreview").textContent = generateEmail();
 }
 
-function sendEmail() {
-  const email = selectedDistrict ? getEmail(selectedDistrict) : "";
-  const subject = encodeURIComponent(getSubject());
-  const body = encodeURIComponent(generateEmail());
-
+async function copyAndSend() {
   if (!selectedDistrict) {
     alert("Please find or select your council member first (Step 1).");
     return;
@@ -772,7 +790,31 @@ function sendEmail() {
     return;
   }
 
-  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  const emailBody = generateEmail();
+  const email = getEmail(selectedDistrict);
+  const subject = encodeURIComponent(getSubject());
+  const confirmEl = document.getElementById("copyConfirmation");
+
+  try {
+    await navigator.clipboard.writeText(emailBody);
+    confirmEl.textContent = "Email copied to clipboard! Paste it into the email that opens.";
+  } catch (e) {
+    // Fallback for older browsers
+    const ta = document.createElement("textarea");
+    ta.value = emailBody;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    confirmEl.textContent = "Email copied to clipboard! Paste it into the email that opens.";
+  }
+
+  // Open mailto with just the recipient and subject (no body — that's on the clipboard)
+  setTimeout(() => {
+    window.location.href = `mailto:${email}?subject=${subject}`;
+  }, 300);
 }
 </script>
 
