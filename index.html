@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bring Waymo to NYC — Write Your Council Member</title>
+  <style>
+    :root {
+      --blue: #1a73e8;
+      --blue-dark: #1557b0;
+      --green: #0d9488;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a5f 0%, #1a73e8 100%);
+      color: white;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat {
+      background: #f0f7ff;
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    .stat .number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1.2;
+    }
+
+    .stat .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .stat.green { background: #f0fdfa; }
+    .stat.green .number { color: var(--green); }
+
+    .sources {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .sources a { color: var(--text-muted); }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .field { margin-bottom: 1rem; }
+
+    .address-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-large {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #1a73e8, #1557b0);
+      color: white;
+    }
+
+    .btn-send:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .rep-result {
+      display: none;
+      background: #f0f7ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    .rep-result.visible { display: block; }
+
+    .rep-result .rep-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--blue-dark);
+    }
+
+    .rep-result .rep-district {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .rep-result .rep-email {
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .manual-lookup {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .manual-lookup a { color: var(--blue); }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--blue);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .card h2 {
+      display: flex;
+      align-items: center;
+    }
+
+    .email-preview {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 0.5rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 10;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestions.visible { display: block; }
+
+    .suggestions .suggestion {
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .suggestions .suggestion:last-child { border-bottom: none; }
+    .suggestions .suggestion:hover { background: #f0f7ff; }
+
+    .address-field { position: relative; }
+
+    .or-divider {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 0.75rem 0;
+    }
+
+    .district-select-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a { color: var(--blue); }
+
+    @media (max-width: 500px) {
+      .hero h1 { font-size: 1.7rem; }
+      .hero p { font-size: 1rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .address-row, .district-select-row { grid-template-columns: 1fr; }
+      .container { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Bring Waymo to NYC</h1>
+  <p>Write your City Council member and ask them to support autonomous vehicles that save lives on our streets.</p>
+</div>
+
+<div class="container">
+
+  <!-- Stats Card -->
+  <div class="card">
+    <h2>Why This Matters</h2>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="number">205</div>
+        <div class="label">NYC traffic deaths in 2025 — still 205 too many</div>
+      </div>
+      <div class="stat">
+        <div class="number">111</div>
+        <div class="label">Pedestrians killed on NYC streets in 2025</div>
+      </div>
+      <div class="stat green">
+        <div class="number">85%</div>
+        <div class="label">Fewer injury crashes for Waymo vs. human drivers</div>
+      </div>
+      <div class="stat green">
+        <div class="number">96%</div>
+        <div class="label">Fewer intersection injury crashes with Waymo</div>
+      </div>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.75rem;">
+      Human error causes <strong>94%</strong> of serious crashes. Waymo vehicles don't text, drink, speed, or get drowsy.
+      Over <strong>127 million rider-only miles</strong>, Waymo has demonstrated <strong>91% fewer serious-injury crashes</strong> than human drivers.
+      Meanwhile, NYC still loses hundreds of lives each year to preventable traffic violence.
+    </p>
+    <p class="sources">
+      Sources:
+      <a href="https://waymo.com/safety/impact/" target="_blank">Waymo Safety</a> ·
+      <a href="https://www.nyc.gov/html/dot/html/pr2026/traffic-deaths-reach-all-time-low.shtml" target="_blank">NYC DOT</a> ·
+      <a href="https://www.tandfonline.com/doi/full/10.1080/15389588.2025.2499887" target="_blank">Peer-reviewed study</a>
+    </p>
+  </div>
+
+  <!-- Step 1: Find Your Rep -->
+  <div class="card">
+    <h2><span class="step-num">1</span> Find Your Council Member</h2>
+    <div class="field">
+      <label for="fullName">Your Full Name</label>
+      <input type="text" id="fullName" placeholder="e.g. Jane Smith">
+    </div>
+    <div class="field address-field">
+      <label for="address">Your NYC Street Address</label>
+      <div class="address-row">
+        <input type="text" id="address" placeholder="e.g. 250 Broadway, Manhattan" autocomplete="off">
+        <button class="btn btn-primary" id="lookupBtn" onclick="lookupAddress()">Find Rep</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+    <div class="error-msg" id="lookupError"></div>
+    <div class="or-divider">— or select your district directly —</div>
+    <div class="field">
+      <div class="district-select-row">
+        <select id="districtSelect" onchange="selectDistrict(this.value)">
+          <option value="">Choose your council district...</option>
+        </select>
+      </div>
+    </div>
+    <div class="manual-lookup">
+      Not sure which district you're in? <a href="https://council.nyc.gov/districts/" target="_blank" rel="noopener">Look it up on the NYC Council website</a>
+    </div>
+    <div class="rep-result" id="repResult">
+      <div class="rep-name" id="repName"></div>
+      <div class="rep-district" id="repDistrict"></div>
+      <div class="rep-email" id="repEmail"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Personal Story -->
+  <div class="card">
+    <h2><span class="step-num">2</span> Add Your Personal Story</h2>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">
+      Personal stories make the biggest impact. Share why safer streets matter to you — a close call,
+      a loss, your daily commute, or why you support innovation that saves lives.
+    </p>
+    <div class="field">
+      <label for="story">Your Story (optional but powerful)</label>
+      <textarea id="story" rows="4" placeholder="e.g. As a pedestrian who walks through Midtown daily, I've had too many close calls with distracted drivers. I believe autonomous vehicles like Waymo could make our streets dramatically safer..."></textarea>
+    </div>
+  </div>
+
+  <!-- Step 3: Preview & Send -->
+  <div class="card">
+    <h2><span class="step-num">3</span> Preview & Send Your Email</h2>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">
+      Review the email below, then click send to open it in your email client with everything pre-filled.
+    </p>
+    <div class="email-preview" id="emailPreview"></div>
+    <button class="btn btn-send btn-large" id="sendBtn" onclick="sendEmail()">
+      Open Email & Send to Your Council Member
+    </button>
+  </div>
+
+</div>
+
+<footer>
+  Built by New Yorkers who want safer streets for everyone.
+  <br>Data from <a href="https://waymo.com/safety/impact/" target="_blank">Waymo</a>,
+  <a href="https://www.nyc.gov/html/dot/html/pr2026/traffic-deaths-reach-all-time-low.shtml" target="_blank">NYC DOT</a>, and
+  <a href="https://www.nhtsa.gov/" target="_blank">NHTSA</a>.
+</footer>
+
+<script>
+// ── Council Member Data ──
+const councilMembers = {
+  1:  { name: "Christopher Marte", borough: "Manhattan" },
+  2:  { name: "Harvey Epstein", borough: "Manhattan" },
+  3:  { name: "Vacant", borough: "Manhattan" },
+  4:  { name: "Virginia Maloney", borough: "Manhattan" },
+  5:  { name: "Julie Menin", borough: "Manhattan", note: "Speaker" },
+  6:  { name: "Gale A. Brewer", borough: "Manhattan" },
+  7:  { name: "Shaun Abreu", borough: "Manhattan", note: "Majority Leader" },
+  8:  { name: "Elsie Encarnacion", borough: "Manhattan" },
+  9:  { name: "Yusef Salaam", borough: "Manhattan/Harlem" },
+  10: { name: "Carmen De La Rosa", borough: "Manhattan" },
+  11: { name: "Eric Dinowitz", borough: "Bronx" },
+  12: { name: "Kevin C. Riley", borough: "Bronx" },
+  13: { name: "Shirley Aldebol", borough: "Bronx" },
+  14: { name: "Pierina Ana Sanchez", borough: "Bronx" },
+  15: { name: "Oswald Feliz", borough: "Bronx" },
+  16: { name: "Althea Stevens", borough: "Bronx" },
+  17: { name: "Justin Sanchez", borough: "Bronx" },
+  18: { name: "Amanda Farías", borough: "Bronx" },
+  19: { name: "Vickie Paladino", borough: "Queens" },
+  20: { name: "Sandra Ung", borough: "Queens" },
+  21: { name: "Shanel Thomas-Henry", borough: "Queens" },
+  22: { name: "Tiffany Cabán", borough: "Queens" },
+  23: { name: "Linda Lee", borough: "Queens" },
+  24: { name: "James F. Gennaro", borough: "Queens" },
+  25: { name: "Shekar Krishnan", borough: "Queens" },
+  26: { name: "Julie Won", borough: "Queens" },
+  27: { name: "Dr. Nantasha Williams", borough: "Queens", note: "Deputy Speaker" },
+  28: { name: "Tyrell Hankerson", borough: "Queens" },
+  29: { name: "Lynn Schulman", borough: "Queens" },
+  30: { name: "Phil Wong", borough: "Queens" },
+  31: { name: "Selvena N. Brooks-Powers", borough: "Queens" },
+  32: { name: "Joann Ariola", borough: "Queens" },
+  33: { name: "Lincoln Restler", borough: "Brooklyn" },
+  34: { name: "Jennifer Gutiérrez", borough: "Brooklyn" },
+  35: { name: "Crystal Hudson", borough: "Brooklyn" },
+  36: { name: "Chi Ossé", borough: "Brooklyn" },
+  37: { name: "Sandy Nurse", borough: "Brooklyn" },
+  38: { name: "Alexa Avilés", borough: "Brooklyn" },
+  39: { name: "Shahana Hanif", borough: "Brooklyn" },
+  40: { name: "Rita Joseph", borough: "Brooklyn" },
+  41: { name: "Darlene Mealy", borough: "Brooklyn" },
+  42: { name: "Chris Banks", borough: "Brooklyn" },
+  43: { name: "Susan Zhuang", borough: "Brooklyn" },
+  44: { name: "Simcha Felder", borough: "Brooklyn" },
+  45: { name: "Farah N. Louis", borough: "Brooklyn" },
+  46: { name: "Mercedes Narcisse", borough: "Brooklyn" },
+  47: { name: "Kayla Santosuosso", borough: "Staten Island" },
+  48: { name: "Inna Vernikov", borough: "Brooklyn" },
+  49: { name: "Kamillah Hanks", borough: "Staten Island" },
+  50: { name: "David Carr", borough: "Staten Island" },
+  51: { name: "Frank Morano", borough: "Staten Island" }
+};
+
+// ── State ──
+let selectedDistrict = null;
+let districtGeoJSON = null;
+
+// ── Init ──
+document.addEventListener("DOMContentLoaded", () => {
+  populateDistrictDropdown();
+  updatePreview();
+  loadDistrictBoundaries();
+
+  document.getElementById("fullName").addEventListener("input", updatePreview);
+  document.getElementById("story").addEventListener("input", updatePreview);
+
+  let debounce;
+  document.getElementById("address").addEventListener("input", (e) => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => autocomplete(e.target.value), 300);
+  });
+});
+
+function populateDistrictDropdown() {
+  const select = document.getElementById("districtSelect");
+  for (let d = 1; d <= 51; d++) {
+    const m = councilMembers[d];
+    const opt = document.createElement("option");
+    opt.value = d;
+    const title = m.note ? ` (${m.note})` : "";
+    opt.textContent = `District ${d} — ${m.name}${title} (${m.borough})`;
+    select.appendChild(opt);
+  }
+}
+
+// ── District GeoJSON Loading ──
+async function loadDistrictBoundaries() {
+  try {
+    const resp = await fetch("districts.geojson");
+    districtGeoJSON = await resp.json();
+  } catch (e) {
+    console.warn("Could not load district boundaries:", e);
+  }
+}
+
+// ── Address Autocomplete via NYC GeoSearch ──
+async function autocomplete(query) {
+  const el = document.getElementById("suggestions");
+  if (query.length < 4) { el.classList.remove("visible"); return; }
+
+  try {
+    const resp = await fetch(`https://geosearch.planninglabs.nyc/v2/autocomplete?text=${encodeURIComponent(query)}`);
+    const data = await resp.json();
+    if (!data.features || data.features.length === 0) { el.classList.remove("visible"); return; }
+
+    el.innerHTML = "";
+    data.features.slice(0, 5).forEach(f => {
+      const div = document.createElement("div");
+      div.className = "suggestion";
+      div.textContent = f.properties.label;
+      div.addEventListener("click", () => {
+        document.getElementById("address").value = f.properties.label;
+        el.classList.remove("visible");
+        resolveDistrict(f.geometry.coordinates);
+      });
+      el.appendChild(div);
+    });
+    el.classList.add("visible");
+  } catch (e) {
+    console.warn("Autocomplete error:", e);
+  }
+}
+
+// Close suggestions on outside click
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".address-field")) {
+    document.getElementById("suggestions").classList.remove("visible");
+  }
+});
+
+// ── Address Lookup ──
+async function lookupAddress() {
+  const address = document.getElementById("address").value.trim();
+  const errorEl = document.getElementById("lookupError");
+  const btn = document.getElementById("lookupBtn");
+
+  if (!address) {
+    errorEl.textContent = "Please enter your NYC address.";
+    errorEl.classList.add("visible");
+    return;
+  }
+
+  errorEl.classList.remove("visible");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Looking up...';
+
+  try {
+    const resp = await fetch(`https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(address)}`);
+    const data = await resp.json();
+
+    if (!data.features || data.features.length === 0) {
+      errorEl.textContent = "Address not found. Try including the borough (e.g. '250 Broadway, Manhattan').";
+      errorEl.classList.add("visible");
+      btn.disabled = false;
+      btn.textContent = "Find Rep";
+      return;
+    }
+
+    const coords = data.features[0].geometry.coordinates;
+    const resolved = resolveDistrict(coords);
+    if (!resolved) {
+      errorEl.textContent = "Could not determine your council district. Please select it manually below.";
+      errorEl.classList.add("visible");
+    }
+  } catch (e) {
+    errorEl.textContent = "Lookup failed. Please select your district manually below.";
+    errorEl.classList.add("visible");
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Find Rep";
+}
+
+// ── Point-in-Polygon District Resolution ──
+function resolveDistrict(coords) {
+  if (!districtGeoJSON) return false;
+
+  const [lng, lat] = coords;
+
+  for (const feature of districtGeoJSON.features) {
+    if (pointInFeature(lng, lat, feature.geometry)) {
+      const district = feature.properties.d;
+      setDistrict(district);
+      document.getElementById("districtSelect").value = district;
+      return true;
+    }
+  }
+  return false;
+}
+
+function pointInFeature(lng, lat, geometry) {
+  if (geometry.type === "Polygon") {
+    return pointInPolygon(lng, lat, geometry.coordinates);
+  } else if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.some(poly => pointInPolygon(lng, lat, poly));
+  }
+  return false;
+}
+
+function pointInPolygon(lng, lat, rings) {
+  // Ray-casting algorithm for the outer ring
+  const ring = rings[0];
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) {
+      inside = !inside;
+    }
+  }
+  // Check holes
+  if (inside && rings.length > 1) {
+    for (let h = 1; h < rings.length; h++) {
+      let inHole = false;
+      const hole = rings[h];
+      for (let i = 0, j = hole.length - 1; i < hole.length; j = i++) {
+        const xi = hole[i][0], yi = hole[i][1];
+        const xj = hole[j][0], yj = hole[j][1];
+        if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) {
+          inHole = !inHole;
+        }
+      }
+      if (inHole) return false;
+    }
+  }
+  return inside;
+}
+
+// ── District Selection ──
+function selectDistrict(value) {
+  if (value) setDistrict(parseInt(value));
+}
+
+function setDistrict(district) {
+  selectedDistrict = district;
+  const member = councilMembers[district];
+  const resultEl = document.getElementById("repResult");
+  const email = getEmail(district);
+
+  document.getElementById("repName").textContent = member.name + (member.note ? ` (${member.note})` : "");
+  document.getElementById("repDistrict").textContent = `District ${district} — ${member.borough}`;
+  document.getElementById("repEmail").innerHTML = `Email: <a href="mailto:${email}">${email}</a>`;
+  resultEl.classList.add("visible");
+
+  updatePreview();
+}
+
+function getEmail(district) {
+  if (district === 5) return "SpeakerMenin@council.nyc.gov";
+  return `District${district}@council.nyc.gov`;
+}
+
+// ── Email Generation ──
+function generateEmail() {
+  const name = document.getElementById("fullName").value.trim() || "[Your Name]";
+  const address = document.getElementById("address").value.trim() || "[Your Address]";
+  const story = document.getElementById("story").value.trim();
+  const member = selectedDistrict ? councilMembers[selectedDistrict] : null;
+  const repName = member ? member.name : "[Your Council Member]";
+
+  let body = `Dear Council Member ${repName},
+
+My name is ${name}, and I am your constituent living at ${address}. I am writing to urge you to support bringing Waymo's autonomous vehicles to New York City.
+
+Every year, hundreds of New Yorkers are killed and thousands more are seriously injured in traffic crashes — the vast majority caused by human error. In 2025, 205 people died on our streets, including 111 pedestrians. While this was a record low, that is still 205 families shattered by preventable tragedies.
+
+Autonomous vehicles have the potential to dramatically reduce this toll. Waymo's track record speaks for itself:
+
+• 85% fewer injury-causing crashes compared to human drivers over 127+ million miles
+• 91% fewer serious-injury-or-worse crashes
+• 96% fewer intersection injury crashes — where pedestrians are most vulnerable
+• 57% fewer police-reported crashes overall
+
+Waymo vehicles don't text, drink, speed, or get drowsy. In a city where human error is responsible for 94% of serious crashes, this technology represents a real opportunity to save lives.`;
+
+  if (story) {
+    body += `
+
+On a personal note: ${story}`;
+  }
+
+  body += `
+
+Other major cities — San Francisco, Phoenix, Los Angeles, and Austin — are already benefiting from this technology. New York should not be left behind, especially when lives are at stake.
+
+I respectfully ask you to support policies that welcome autonomous vehicle technology to our city's streets and help us move toward the Vision Zero goal of eliminating traffic deaths entirely.
+
+Thank you for your time and your service to our community.
+
+Sincerely,
+${name}
+${address}`;
+
+  return body;
+}
+
+function getSubject() {
+  return "Please Support Bringing Waymo to NYC — Safer Streets Save Lives";
+}
+
+function updatePreview() {
+  document.getElementById("emailPreview").textContent = generateEmail();
+}
+
+function sendEmail() {
+  const email = selectedDistrict ? getEmail(selectedDistrict) : "";
+  const subject = encodeURIComponent(getSubject());
+  const body = encodeURIComponent(generateEmail());
+
+  if (!selectedDistrict) {
+    alert("Please find or select your council member first (Step 1).");
+    return;
+  }
+
+  const name = document.getElementById("fullName").value.trim();
+  if (!name) {
+    alert("Please enter your name (Step 1).");
+    return;
+  }
+
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+}
+</script>
+
+</body>
+</html>
